@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>藥理大作戰 · 期末通關寶典（完整全收錄版）</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mint: { 50: '#ecfdf5', 100: '#d1fae5', 400: '#34d399', 500: '#10b981', 600: '#059669' },
+            coral: { 50: '#fff1f2', 100: '#ffe4e6', 400: '#fb7185', 500: '#f43f5e' },
+            zest: { 50: '#fff7ed', 100: '#ffedd5', 400: '#fb923c', 500: '#f97316' },
+            indigoX: { 50: '#eef2ff', 100: '#e0e7ff', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5' },
+          },
+          fontFamily: {
+            sans: ['"Inter"', '"PingFang TC"', '"PingFang SC"', '"Microsoft JhengHei"', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(79, 70, 229, 0.12)',
+            card: '0 8px 24px -6px rgba(15, 23, 42, 0.08)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 8% 8%, #ecfdf5 0%, transparent 45%),
+                  radial-gradient(circle at 92% 12%, #eef2ff 0%, transparent 45%),
+                  radial-gradient(circle at 50% 92%, #fff7ed 0%, transparent 50%),
+                  #f8fafc;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 3D 翻牌效果 */
+    .perspective { perspective: 1200px; }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* 答對脈衝 & 答錯震動 */
+    @keyframes pulseCorrect {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.015); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.25); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .anim-correct { animation: pulseCorrect 0.45s ease; }
+    .anim-wrong { animation: shakeWrong 0.4s ease; }
+
+    /* 卡片浮起 */
+    .hover-lift { transition: transform 0.22s ease, box-shadow 0.22s ease; }
+    .hover-lift:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -10px rgba(79, 70, 229, 0.16);
+    }
+
+    /* 手風琴動畫 */
+    .acc-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease;
+    }
+    .acc-item.open .acc-body {
+      grid-template-rows: 1fr;
+    }
+    .acc-inner { overflow: hidden; }
+    .acc-chevron { transition: transform 0.25s ease; }
+    .acc-item.open .acc-chevron { transform: rotate(180deg); }
+
+    /* 彩帶動畫 Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #toast { transition: opacity 0.25s ease, transform 0.25s ease; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-mint-100 selection:text-mint-600">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 頂部導覽與進度儀表板 -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 border-b border-slate-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-mint-400 to-indigoX-500 flex items-center justify-center text-white text-2xl shadow-md flex-shrink-0">
+              💊
+            </div>
+            <div>
+              <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-indigoX-600 to-mint-600 bg-clip-text text-transparent">
+                藥理大作戰 · 完整全收錄版
+              </h1>
+              <p class="text-[11px] sm:text-xs text-slate-500 font-medium">112張全覆蓋記憶卡 · 25題闖關自測 · 一站式通關</p>
+            </div>
+          </div>
+          <!-- 備份按鈕（手機版右側） -->
+          <div class="flex lg:hidden items-center gap-1.5">
+            <button onclick="exportBackup()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold active:scale-95">匯出</button>
+            <label class="px-2.5 py-1.5 rounded-xl bg-indigoX-50 text-indigoX-600 text-xs font-bold cursor-pointer active:scale-95">
+              匯入<input type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 bg-mint-50 text-mint-600 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-mint-100">
+            <span>✅ 已掌握</span>
+            <span id="stat-mastered">0</span>
+            <span class="text-mint-400 font-normal">/</span>
+            <span id="stat-total">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-zest-50 text-zest-500 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-zest-100">
+            <span>🔥 連對</span>
+            <span id="stat-streak">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-indigoX-50 text-indigoX-600 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-indigoX-100">
+            <span>📊 掌握率</span>
+            <span id="stat-rate">0%</span>
+          </div>
+          <!-- 電腦版備份按鈕 -->
+          <div class="hidden lg:flex items-center gap-1.5 ml-1">
+            <button onclick="exportBackup()" title="匯出 JSON 備份" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold transition-all">💾 匯出備份</button>
+            <label title="匯入 JSON 備份" class="px-3 py-1.5 rounded-full bg-white hover:bg-indigoX-50 border border-slate-200 text-indigoX-600 text-xs font-bold cursor-pointer transition-all">
+              📂 匯入備份<input type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 總進度條 -->
+      <div class="mt-2.5 w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+        <div id="overall-progress" class="h-full bg-gradient-to-r from-mint-400 via-indigoX-400 to-zest-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <!-- 四大主分頁 -->
+      <nav class="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button data-tab="flashcards" class="tab-btn flex-shrink-0 px-4 py-2 rounded-2xl text-sm font-bold transition-all bg-indigoX-600 text-white shadow-sm">
+          🃏 全能記憶卡
+        </button>
+        <button data-tab="compare" class="tab-btn flex-shrink-0 px-4 py-2 rounded-2xl text-sm font-bold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80">
+          ⚡ 機制對對碰
+        </button>
+        <button data-tab="quiz" class="tab-btn flex-shrink-0 px-4 py-2 rounded-2xl text-sm font-bold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80">
+          🧠 闖關自測 (25題)
+        </button>
+        <button data-tab="library" class="tab-btn flex-shrink-0 px-4 py-2 rounded-2xl text-sm font-bold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80">
+          📚 完整筆記速查庫
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-20">
+
+    <!-- ==================== 模組一：全能記憶卡 ==================== -->
+    <section id="tab-flashcards" class="tab-panel">
+      <div class="bg-white/80 backdrop-blur-sm rounded-3xl p-4 shadow-card border border-slate-100 mb-6 space-y-3">
+        <!-- 分類篩選 -->
+        <div id="fc-cat-filters" class="flex flex-wrap gap-2"></div>
+        <!-- 狀態篩選、搜尋、亂序 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="fc-status-filter" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigoX-400">
+              <option value="all">狀態：全部</option>
+              <option value="unmastered">狀態：未掌握</option>
+              <option value="mastered">狀態：已掌握</option>
+            </select>
+            <button id="btn-shuffle" class="px-3.5 py-2 rounded-xl bg-zest-50 hover:bg-zest-100 text-zest-500 border border-zest-100 text-xs sm:text-sm font-bold transition-all active:scale-95">
+              🔀 亂序洗牌
+            </button>
+            <button id="btn-reset-fc" class="px-3 py-2 rounded-xl text-slate-400 hover:text-coral-500 hover:bg-coral-50 text-xs font-bold transition-all">
+              重置進度
+            </button>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+            <input id="fc-search" type="text" placeholder="搜尋題目或關鍵字..."
+              class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigoX-400" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D 翻轉閃卡 -->
+      <div class="max-w-2xl mx-auto">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-500 mb-3 px-1">
+          <span id="card-counter">第 1 / 1 張</span>
+          <span class="hidden sm:inline">⌨️ 空白鍵翻面 · ← → 切換</span>
+          <span id="card-status-badge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">未掌握</span>
+        </div>
+
+        <div id="fc-empty" class="hidden bg-white rounded-3xl shadow-soft border border-slate-100 p-12 text-center text-slate-400 font-bold">
+          這個篩選條件下沒有卡片喔！試著切換分類或清空搜尋吧～
+        </div>
+
+        <div id="flashcard-stage" class="perspective w-full h-[380px] sm:h-[400px] cursor-pointer">
+          <div class="flip-card w-full h-full" id="flashcard">
+            <div class="flip-inner">
+              <!-- 正面 -->
+              <div class="flip-face bg-white rounded-3xl shadow-soft border border-slate-100 p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-gradient-to-br from-mint-100 to-indigoX-100 opacity-60 pointer-events-none"></div>
+                <div class="flex items-center justify-between relative z-10">
+                  <span id="card-cat-tag" class="px-3 py-1 rounded-full text-xs font-bold bg-indigoX-50 text-indigoX-600">分類</span>
+                  <span id="card-emoji" class="text-3xl">💊</span>
+                </div>
+                <div class="my-auto text-center relative z-10 px-2">
+                  <h2 id="card-term" class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug"></h2>
+                  <p class="mt-3 text-xs sm:text-sm text-slate-400 font-medium">輕點卡片翻面查看完整答案與口訣 ✨</p>
+                </div>
+                <div class="flex items-center justify-center relative z-10">
+                  <span class="text-xs font-bold text-indigoX-500 bg-indigoX-50 px-3.5 py-1.5 rounded-full">輕點翻轉 ↻</span>
+                </div>
+              </div>
+
+              <!-- 背面 -->
+              <div class="flip-face flip-back bg-gradient-to-br from-indigoX-600 via-indigoX-500 to-mint-500 text-white rounded-3xl shadow-soft p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full">完整答案 / 核心機制</span>
+                  <span class="text-xs font-semibold opacity-80">輕點翻回正面</span>
+                </div>
+                <div class="my-auto overflow-y-auto max-h-[210px] pr-1.5">
+                  <p id="card-answer" class="text-sm sm:text-base font-bold leading-relaxed whitespace-pre-line"></p>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
+                  <p class="text-xs sm:text-sm font-semibold leading-relaxed">
+                    <span class="mr-1">💡 記憶口訣/重點：</span>
+                    <span id="card-tip"></span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 控制按鈕 -->
+        <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button id="btn-prev" class="py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 font-bold text-slate-600 text-sm shadow-sm active:scale-95 transition-all">← 上一張</button>
+          <button id="btn-master" class="py-3 px-4 rounded-2xl bg-mint-500 hover:bg-mint-600 text-white font-bold text-sm shadow-sm active:scale-95 transition-all">✅ 已掌握</button>
+          <button id="btn-review" class="py-3 px-4 rounded-2xl bg-zest-400 hover:bg-zest-500 text-white font-bold text-sm shadow-sm active:scale-95 transition-all">🔄 未掌握</button>
+          <button id="btn-next" class="py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 font-bold text-slate-600 text-sm shadow-sm active:scale-95 transition-all">下一張 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模組二：機制對對碰 ==================== -->
+    <section id="tab-compare" class="tab-panel hidden">
+      <div class="mb-6">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">⚡ 機制對對碰 · 7組易混CP大比拼</h2>
+        <p class="text-sm text-slate-500 mt-1">點擊每一列可展開期末秒殺口訣，再也不怕簡答與比較題！</p>
+      </div>
+      <div id="compare-container" class="space-y-6"></div>
+    </section>
+
+    <!-- ==================== 模組三：闖關自測 (25題) ==================== -->
+    <section id="tab-quiz" class="tab-panel hidden">
+      <div class="max-w-3xl mx-auto">
+        <div id="quiz-active" class="bg-white rounded-3xl shadow-soft border border-slate-100 p-5 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span id="quiz-progress-text" class="text-xs sm:text-sm font-bold text-indigoX-600 bg-indigoX-50 px-3 py-1 rounded-full">第 1 / 25 題</span>
+            <div class="flex items-center gap-2">
+              <span id="quiz-mode-badge" class="text-xs font-bold text-zest-500 bg-zest-50 px-2.5 py-1 rounded-full">全章節闖關</span>
+              <span id="quiz-score-live" class="text-xs sm:text-sm font-bold text-mint-600 bg-mint-50 px-3 py-1 rounded-full">得分：0</span>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-6">
+            <div id="quiz-bar" class="h-full bg-indigoX-500 rounded-full transition-all duration-300" style="width: 4%"></div>
+          </div>
+
+          <h3 id="quiz-question" class="text-base sm:text-xl font-extrabold text-slate-800 leading-relaxed mb-5"></h3>
+          <div id="quiz-options" class="space-y-3"></div>
+
+          <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-2xl border">
+            <p id="quiz-feedback-title" class="font-extrabold text-sm sm:text-base mb-1"></p>
+            <p id="quiz-feedback-exp" class="text-xs sm:text-sm leading-relaxed"></p>
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button id="btn-quiz-next" class="hidden px-6 py-3 rounded-2xl bg-indigoX-600 hover:bg-indigoX-500 text-white font-bold text-sm shadow-sm active:scale-95 transition-all">
+              下一題 →
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-result" class="hidden bg-white rounded-3xl shadow-soft border border-slate-100 p-8 text-center">
+          <div id="result-emoji" class="text-6xl mb-3">🏆</div>
+          <h3 id="result-title" class="text-2xl sm:text-3xl font-extrabold text-slate-800"></h3>
+          <p id="result-subtitle" class="text-slate-500 mt-2 text-sm sm:text-base"></p>
+          <div class="my-6 inline-flex items-center gap-6 bg-slate-50 px-8 py-4 rounded-2xl border border-slate-100">
+            <div>
+              <div class="text-xs font-semibold text-slate-400">答對題數</div>
+              <div id="result-correct" class="text-3xl font-extrabold text-indigoX-600">0 / 25</div>
+            </div>
+            <div class="w-px h-10 bg-slate-200"></div>
+            <div>
+              <div class="text-xs font-semibold text-slate-400">正確率</div>
+              <div id="result-acc" class="text-3xl font-extrabold text-mint-500">0%</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button id="btn-quiz-retry-wrong" class="hidden px-6 py-3 rounded-2xl bg-zest-400 hover:bg-zest-500 text-white font-bold text-sm shadow-md active:scale-95 transition-all">
+              🩹 錯題重練 (<span id="wrong-count">0</span>題)
+            </button>
+            <button id="btn-quiz-restart" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigoX-600 to-mint-500 text-white font-bold text-sm shadow-md active:scale-95 transition-all">
+              🔁 重新開始25題
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模組四：完整筆記速查庫 ==================== -->
+    <section id="tab-library" class="tab-panel hidden">
+      <div class="bg-white/85 rounded-3xl p-4 sm:p-5 shadow-card border border-slate-100 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">📚 完整筆記速查庫（PDF 100% 全收錄）</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">含全部名詞解釋、有機磷酸酯類中毒解救表、地西泮專題與簡答題 1～53。</p>
+        </div>
+        <div class="relative w-full sm:w-72">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+          <input id="lib-search" type="text" placeholder="全文檢索：如 灰嬰、敵百虫、地西泮..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigoX-400 text-sm" />
+        </div>
+      </div>
+
+      <!-- 有機磷酸酯類專題表格 -->
+      <div class="bg-white rounded-3xl shadow-card border border-slate-100 overflow-hidden mb-6">
+        <div class="px-5 py-3.5 bg-gradient-to-r from-coral-400 to-rose-500 text-white flex items-center justify-between">
+          <h3 class="font-extrabold text-base sm:text-lg">☠️ 專題：有機磷酸酯類中毒表現與解救</h3>
+          <span class="text-xs font-bold bg-white/25 px-2.5 py-0.5 rounded-full">必考大題</span>
+        </div>
+        <div class="p-4 sm:p-5 space-y-4 text-xs sm:text-sm">
+          <p class="text-slate-700 leading-relaxed"><strong class="text-coral-500">中毒機制：</strong>分子中磷原子以共價鍵與AChE酯解部位羥基牢固結合，生成難以水解的磷酰化AChE，使AChE失活，ACh大量堆積。</p>
+          <div class="overflow-x-auto rounded-2xl border border-slate-100">
+            <table class="w-full text-left">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-100">
+                <tr>
+                  <th class="py-2.5 px-3 font-bold">症狀分類</th>
+                  <th class="py-2.5 px-3 font-bold">作用</th>
+                  <th class="py-2.5 px-3 font-bold">中毒症狀</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-slate-800">M樣作用</td>
+                  <td class="py-2.5 px-3">興奮虹膜括約肌 / 增加腺體分泌 / 興奮平滑肌 / 擴血管抑心臟</td>
+                  <td class="py-2.5 px-3">瞳孔縮小、視力模糊、眼痛；流涎、流淚、流涕；呼吸困難；噁心嘔吐、腹痛腹瀉、大便失禁；血壓下降</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-slate-800">N樣症狀</td>
+                  <td class="py-2.5 px-3">骨骼肌N2 / 交感神經節N1</td>
+                  <td class="py-2.5 px-3">肌肉震顫、嚴重肌無力甚至麻痺；心動過速</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-slate-800">中樞神經反應</td>
+                  <td class="py-2.5 px-3">先興奮，後抑制</td>
+                  <td class="py-2.5 px-3">呼吸抑制、循環衰竭</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bg-zest-50/70 rounded-2xl p-4 border border-zest-100 space-y-1.5 text-slate-700 leading-relaxed">
+            <p><strong>1. 清除毒物：</strong>移出現場去衣物，皮膚用溫水或肥皂水洗；經口用1%-2%碳酸氫鈉或生理鹽水洗胃+硫酸鎂導瀉（<strong class="text-coral-500">敵百虫禁用碳酸氫鈉</strong>，防變敵敵畏；<strong class="text-coral-500">對硫磷禁用高錳酸鉀</strong>，防變對氧磷）；眼部用2%NaHCO₃或生理鹽水沖洗。</p>
+            <p><strong>2. 對症治療：</strong>吸氧、人工呼吸、補液，及早足量反復注射<strong>阿托品</strong>至輕度阿托品化，後逐漸減量防中毒，不可突然停藥。</p>
+            <p><strong>3. 特效解毒藥：</strong>AChE復活劑（<strong>碘解磷定、氯解磷定</strong>）。①與磷酰化AChE結合形成複合物並裂解排出，恢復AChE活性；②直接結合游離有機磷酸酯類成無毒物經尿排出。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 完整條目手風琴容器 -->
+      <div id="library-container" class="space-y-2.5"></div>
+      <div id="library-empty" class="hidden text-center py-12 text-slate-400 font-bold">沒有找到匹配的筆記條目，換個關鍵字試試吧～</div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-lg opacity-0 pointer-events-none translate-y-4 z-50"></div>
+
+  <script>
+    // ==================== 完整原始資料（100% 對應 PDF 全部條目） ====================
+    const FLASHCARDS = [
+      // 一、名詞解釋（開頭未編號 19條）
+      { id: 'u1', cat: '名詞解釋-未編號', emoji: '🚚', term: '药物的体内过程', answer: '吸收(药物自用药部位进入血液循环的过程)→分布(从血液循环到达机体各个部位和组织)→代谢(机体动员各种机制使药物消除的重要途径)→排泄(主要经尿，其次粪便，挥发性经肺，汗液和乳汁也是排泄途径)。', tip: 'ADME四部曲：吸→分→代→排。' },
+      { id: 'u2', cat: '名詞解釋-未編號', emoji: '💰', term: '首过消除', answer: '从胃肠道吸收入门静脉系统的药物在到达全身血循环前必先通过肝脏，如果肝脏对其代谢能力很强或由胆汁排泄量大，使进入全身血循环的有效药物量明显减少。', tip: '肝臟收過路費，口服有效藥量減少。' },
+      { id: 'u3', cat: '名詞解釋-未編號', emoji: '🛡️', term: '血脑屏障', answer: '脑组织内毛细血管内皮细胞紧密相连无间隙，且外表面几乎均为星形胶质细胞包围，形成血浆和脑脊液之间的屏障。', tip: '腦部安檢門，脂溶性高者易通過。' },
+      { id: 'u4', cat: '名詞解釋-未編號', emoji: '🚌', term: '肝肠循环', answer: '被分泌到胆汁内的药物及其代谢产物经由胆道及胆总管进入肠腔，部分可再经小肠上皮细胞再吸收经肝脏进入血液循环。', tip: '肝→膽→腸→肝循環，延長藥效。' },
+      { id: 'u5', cat: '名詞解釋-未編號', emoji: '📉', term: '一级消除动力学', answer: '单位时间内消除药物的百分率不变，消除药物量与血浆药物浓度成正比（线性动力学过程）。', tip: '按百分比扣稅，濃度越高排越多。' },
+      { id: 'u6', cat: '名詞解釋-未編號', emoji: '➖', term: '零级消除动力学', answer: '不论血浆药物浓度高低，单位时间内消除的药物量恒定不变（非线性动力学）。', tip: '定額交租金，每小時固定排一樣多。' },
+      { id: 'u7', cat: '名詞解釋-未編號', emoji: '⏳', term: '消除半衰期', answer: '血浆药物浓度下降一半所需要的时间，反映体内药物消除速度。', tip: 't1/2：降到50%的時間。' },
+      { id: 'u8', cat: '名詞解釋-未編號', emoji: '🧪', term: '清除率', answer: '机体消除器官在单位时间内清除药物的血浆容积（肝脏、肾脏和其他所有消除器官总和，即总体清除率）。', tip: '看單位時間能淨化多少mL血漿。' },
+      { id: 'u9', cat: '名詞解釋-未編號', emoji: '💧', term: '表观分布容积(Vd)', answer: '血浆和组织内药物分布达到平衡后，体内药物按此时的血浆药物浓度分布所需的体液容积。', tip: 'Vd越大，藥物越愛藏在組織裡。' },
+      { id: 'u10', cat: '名詞解釋-未編號', emoji: '🎯', term: '对因治疗', answer: '用药目的在于消除原发致病因子，彻底治愈疾病。', tip: '治本！例如抗生素殺菌。' },
+      { id: 'u11', cat: '名詞解釋-未編號', emoji: '🩹', term: '对症治疗', answer: '用药目的在于改善症状，不能根除病因，但对某些危急重症更为重要。', tip: '治標！如高熱先退燒、休克先升壓。' },
+      { id: 'u12', cat: '名詞解釋-未編號', emoji: '🤏', term: '副反应', answer: '由于选择性低，药理效应涉及多个器官，治疗剂量下发生的与治疗目的无关的固有作用，多数较轻微并可预料。', tip: '正常劑量下的小脾氣，可預知。' },
+      { id: 'u13', cat: '名詞解釋-未編號', emoji: '⚠️', term: '毒性反应', answer: '剂量过大或药物在体内蓄积过多时发生的危害性反应，一般较严重，可预知。', tip: '劑量過大或蓄積造成嚴重傷害。' },
+      { id: 'u14', cat: '名詞解釋-未編號', emoji: '🌙', term: '后遗效应', answer: '停药后血药浓度已降至阈浓度以下时残存的药理效应（如巴比妥类次晨乏力、困倦）。', tip: '藥停了，餘威還在。' },
+      { id: 'u15', cat: '名詞解釋-未編號', emoji: '🏔️', term: '最大效应(效能)', answer: '随着药物剂量或浓度增加，效应增加到一定程度后不再继续增加的极限。', tip: '藥效天花板有多高。' },
+      { id: 'u16', cat: '名詞解釋-未編號', emoji: '📏', term: '效价强度', answer: '能引起等效反应(一般采用50%效应量)的相对浓度或剂量，其值越小则强度越大。', tip: '劑量越少越有效→效價越高。' },
+      { id: 'u17', cat: '名詞解釋-未編號', emoji: '⚖️', term: '治疗指数', answer: 'LD50/ED50 的比值，用以表示药物的安全性。', tip: '比值越大越安全！' },
+      { id: 'u18', cat: '名詞解釋-未編號', emoji: '🔑', term: '激动药', answer: '既有亲和力又有内在活性的药物，能与受体结合并激动受体产生效应。', tip: '有鑰匙又能開門。' },
+      { id: 'u19', cat: '名詞解釋-未編號', emoji: '🧱', term: '拮抗药', answer: '能与受体结合，有较强亲和力而无内在活性的药物，占据受体而拮抗激动药效应。', tip: '只佔位不幹活。' },
+
+      // 二、名詞解釋（編號 1～39）
+      { id: 'n1', cat: '名詞解釋1-39', emoji: '📖', term: '1. 药理学', answer: '研究药物与生物体之间相互作用规律及机制的科学。', tip: '藥動學 + 藥效學。' },
+      { id: 'n2', cat: '名詞解釋1-39', emoji: '⚡', term: '2. 药效学', answer: '研究药物对机体作用，包括药物作用、作用机制、临床应用、不良反应。', tip: '藥 → 人。' },
+      { id: 'n3', cat: '名詞解釋1-39', emoji: '🔄', term: '3. 药动学', answer: '研究机体对药物作用，包括吸收、分布、代谢及排泄过程。', tip: '人 → 藥（ADME）。' },
+      { id: 'n4', cat: '名詞解釋1-39', emoji: '⏱️', term: '4. 半衰期', answer: '血药浓度下降到一半所需要的时间，反映药物消除速度的参数。', tip: '反映消除快慢。' },
+      { id: 'n5', cat: '名詞解釋1-39', emoji: '🔁', term: '5. 肝肠循环', answer: '某些药物经肝脏转化为极性较大代谢产物自胆汁排出后，在小肠被水解酶转化成原型药物，再被小肠重吸收进入体循环。', tip: '小腸重吸收→再進血循環。' },
+      { id: 'n6', cat: '名詞解釋1-39', emoji: '📊', term: '6. 生物利用度', answer: '血管外给药时，药物吸收进入血液循环的相对数量。', tip: '進血量 ÷ 給藥量。' },
+      { id: 'n7', cat: '名詞解釋1-39', emoji: '🦘', term: '7. 反跳现象', answer: '长期使用受体阻断药后减量太快或突然停药，引起疾病恶化或复发（可能因受体向上调节或激素依赖、症状未充分控制）。', tip: '彈簧壓久突放→反彈更猛。' },
+      { id: 'n8', cat: '名詞解釋1-39', emoji: '🦠', term: '8. 二重感染(菌群交替症)', answer: '长期大剂量应用广谱抗生素，敏感菌被抑制，正常菌群生态平衡破坏，抗药菌和真菌乘机繁殖造成的再次感染。', tip: '好菌沒了，壞菌/真菌上台。' },
+      { id: 'n9', cat: '名詞解釋1-39', emoji: '😣', term: '9. 不良反应', answer: '不适合用药目的而给病人带来不适或痛苦的反应。', tip: '所有不想見到的用藥反應總稱。' },
+      { id: 'n10', cat: '名詞解釋1-39', emoji: '🛡️', term: '10. 耐药性', answer: '病原体及肿瘤细胞等对化学治疗药物敏感性降低。（交叉耐药性：对某一种抗菌药物产生耐药后，对其他作用机制相似的也产生耐药性。）', tip: '對象是細菌/腫瘤細胞。' },
+      { id: 'n11', cat: '名詞解釋1-39', emoji: '📈', term: '11. 耐受性', answer: '连续用药后机体对药物反应强度递减，需增加剂量才能保持药效（含快速和慢速耐受性）。', tip: '對象是人體自身。' },
+      { id: 'n12', cat: '名詞解釋1-39', emoji: '🌘', term: '12. 后遗效应', answer: '停药后血药浓度降至阈浓度以下时残存的药物效应。', tip: '如巴比妥次晨困倦。' },
+      { id: 'n13', cat: '名詞解釋1-39', emoji: '🏎️', term: '13. 肝药酶诱导剂', answer: '诱导肝药酶活性，加速自身或其他药物代谢，使药物效应减弱。', tip: '踩油門→代謝快→藥效↓。' },
+      { id: 'n14', cat: '名詞解釋1-39', emoji: '🛑', term: '14. 肝药酶抑制剂', answer: '抑制肝药酶活性，降低其他药物代谢，使药物效应增强，甚至引起毒性反应。', tip: '踩煞車→代謝慢→藥效↑。' },
+      { id: 'n15', cat: '名詞解釋1-39', emoji: '✨', term: '15. 药物效应', answer: '药物作用的结果，机体反应的表现，对不同脏器有选择性。', tip: '表現出什麼結果。' },
+      { id: 'n16', cat: '名詞解釋1-39', emoji: '💸', term: '16. 首关效应', answer: '口服给药后，部分药物在胃肠道、肠黏膜和肝脏被代谢灭活，使进入体循环药量减少的现象。', tip: '同首過消除。' },
+      { id: 'n17', cat: '名詞解釋1-39', emoji: '⛓️', term: '17. 成瘾性', answer: '病人对麻醉药品产生生理、心理依赖，一旦停药出现严重生理机能混乱（如吗啡戒断症状）。', tip: '生理+心理依賴。' },
+      { id: 'n18', cat: '名詞解釋1-39', emoji: '✅', term: '18. 受体激动剂', answer: '与受体有较强亲和力，也有较强内在活性的物质。', tip: '親和力+內在活性雙高。' },
+      { id: 'n19', cat: '名詞解釋1-39', emoji: '🚫', term: '19. 受体拮抗剂', answer: '与受体有较强亲和力，而无内在活性的药物。', tip: '有親和力，無內在活性。' },
+      { id: 'n20', cat: '名詞解釋1-39', emoji: '🙃', term: '20. 肾上腺素升压作用的翻转', answer: '给药后迅速升压后微弱降压；若事先给α受体阻滞药（如氯丙嗪）再给肾上腺素，由于β2受体作用占优势，使升压转为降压。', tip: '阻斷α後只剩β2擴血管。' },
+      { id: 'n21', cat: '名詞解釋1-39', emoji: '🌈', term: '21. 抗菌谱', answer: '抗菌药抑制或杀灭病原微生物的范围。', tip: '能打多少種菌。' },
+      { id: 'n22', cat: '名詞解釋1-39', emoji: '💪', term: '22. 抗菌活性', answer: '药物抑制或杀灭病原微生物的能力。', tip: '打得有多狠。' },
+      { id: 'n23', cat: '名詞解釋1-39', emoji: '⚗️', term: '23. 化学治疗', answer: '用化学药物抑制或杀灭机体内病原微生物、寄生虫及恶性肿瘤细胞的治疗手段。', tip: '抗病原+抗寄生蟲+抗腫瘤。' },
+      { id: 'n24', cat: '名詞解釋1-39', emoji: '🛡️', term: '24. 抗病原微生物药', answer: '对病原微生物具有抑制或杀灭作用，用于防治感染性疾病的一类化疗药物总称。', tip: '總稱。' },
+      { id: 'n25', cat: '名詞解釋1-39', emoji: '💊', term: '25. 抗菌药', answer: '能抑制或杀灭细菌，用于防治细菌性感染的药物（含天然抗生素及人工合成、半合成药物）。', tip: '天然+人工合成。' },
+      { id: 'n26', cat: '名詞解釋1-39', emoji: '🍄', term: '26. 抗生素', answer: '某些微生物产生的代谢物质，对另一些微生物有抑制和杀灭作用。', tip: '微生物產生的代謝物。' },
+      { id: 'n27', cat: '名詞解釋1-39', emoji: '⚔️', term: '27. 杀菌药', answer: '不仅能抑制病原菌生长繁殖，而且能杀灭病原菌的药物。', tip: '直接殺滅。' },
+      { id: 'n28', cat: '名詞解釋1-39', emoji: '✋', term: '28. 抑菌药', answer: '能抑制病原菌生长繁殖的药物。', tip: '只抑不殺。' },
+      { id: 'n29', cat: '名詞解釋1-39', emoji: '🔬', term: '29. 最低抑菌浓度(MIC)', answer: '体外抗菌实验中，抑制供试细菌生长的抗菌药物最低浓度。', tip: 'I = Inhibition 抑制。' },
+      { id: 'n30', cat: '名詞解釋1-39', emoji: '💥', term: '30. 最低杀菌浓度(MBC)', answer: '体外抗菌实验中，杀灭供试细菌生长的抗菌药物最低浓度。', tip: 'B = Bactericidal 殺菌。' },
+      { id: 'n31', cat: '名詞解釋1-39', emoji: '👻', term: '31. 抗生素后效应(PAE)', answer: '细菌与抗菌药物短暂接触后，在药物被清除情况下细菌生长仍受抑制的现象。', tip: '藥走了，細菌還不敢長。' },
+      { id: 'n32', cat: '名詞解釋1-39', emoji: '🧮', term: '32. 化疗指数', answer: '衡量化疗药物安全性的评价参数，一般用 LD50/ED50 或 LD5/ED95 表示。', tip: '越大越安全。' },
+      { id: 'n33', cat: '名詞解釋1-39', emoji: '👶', term: '33. 灰婴综合征', answer: '新生儿和早产儿肝肾功能发育不全，葡萄糖醛酸转移酶低、排泄差，引起氯霉素蓄积中毒。', tip: '看到灰嬰秒選氯霉素。' },
+      { id: 'n34', cat: '名詞解釋1-39', emoji: '👌', term: '34. 治疗量(常用量)', answer: '介于阈值与极量之间，临床使用时对大多数患者有效且不会中毒的剂量。', tip: '安全又有效。' },
+      { id: 'n35', cat: '名詞解釋1-39', emoji: '📏', term: '35. 强度(效价强度)', answer: '药物产生一定效应所需的剂量或浓度。', tip: '劑量越小強度越大。' },
+      { id: 'n36', cat: '名詞解釋1-39', emoji: '😐', term: '36. 副作用', answer: '药物在治疗量时产生与治疗目的无关的作用。', tip: '治療量下發生。' },
+      { id: 'n37', cat: '名詞解釋1-39', emoji: '☠️', term: '37. 毒性反应', answer: '药物剂量过大或用药时间过长引起的机体损害性反应，一般较严重。', tip: '過量或太久。' },
+      { id: 'n38', cat: '名詞解釋1-39', emoji: '🧲', term: '38. 亲和力', answer: '药物与受体结合的能力。', tip: '能不能吸上去。' },
+      { id: 'n39', cat: '名詞解釋1-39', emoji: '🔥', term: '39. 内在活性(效应力)', answer: '药物本身内在固有的，与受体结合后可引起受体激动产生效应的能力，是最大效应或作用性质的决定因素。', tip: '吸上去後能不能產生作用。' },
+
+      // 三、簡答專題與 1～20
+      { id: 's0', cat: '簡答專題與1-20', emoji: '☠️', term: '專題：有机磷酸酯类的中毒及其解救', answer: '机制：磷原子与AChE酯解部位羟基共价结合生成磷酰化AChE，使ACh大量堆积。\n表现：M样(缩瞳/流涎/呼吸困难/腹痛腹泻/血压降)、N样(肌震颤/无力/心动过速)、中枢(先兴奋后抑制)。\n解救：1.清毒(敌百虫禁NaHCO3，对硫磷禁高锰酸钾)；2.阿托品对症至轻度阿托品化；3.复活剂碘解磷定/氯解磷定。', tip: '敵百虫不遇鹼，對硫磷不見錳！' },
+      { id: 's1', cat: '簡答專題與1-20', emoji: '👁️', term: '简答1. 阿托品的临床应用及药理作用', answer: '(1)应用：缓解内脏绞痛；抑制腺体分泌(全麻前给药、严重盗汗流涎症)；眼科(虹膜睫状体炎、散瞳查眼底、验光配镜)；感染性休克；缓慢型心律失常(窦性心动过缓、Ⅲ度房室传导阻滞)；解救有机磷农药中毒。\n(2)药理作用：解痉(胃肠>膀胱>胆管/输尿管/支气管)；抑腺(唾液腺/汗腺>呼吸道腺/泪腺>胃腺)；对眼(散瞳、升眼压、调节麻痹)；心血管(加快心率传导、扩血管改善微循环)；中枢(大剂量兴奋)。', tip: '解痙胃腸最猛，抑腺口水汗液最先乾。' },
+      { id: 's2', cat: '簡答專題與1-20', emoji: '👀', term: '简答2. 比较毛果芸香碱和阿托品对眼的作用和用途', answer: '阿托品(阻断M)：散瞳、升高眼内压、调节麻痹(视近模糊视远清)，用于虹膜睫状体炎、散瞳查眼底、验光配镜。\n毛果芸香碱(激动M)：缩瞳、降低眼内压、调节痉挛(视近清视远模糊)，用于青光眼、虹膜睫状体炎。', tip: '青光眼禁用阿托品，必選毛果芸香鹼。' },
+      { id: 's3', cat: '簡答專題與1-20', emoji: '🗂️', term: '简答3. 拟胆碱药和胆碱受体阻断药分类及代表药', answer: '拟胆碱药：M/N激动(ACh)；M激动(毛果芸香碱)；N激动(烟碱)；抗胆碱酯酶(新斯的明)。\n胆碱受体阻断药：M1M2(阿托品)；M1(哌仑西平)；M2(戈拉碘胺)；N1(美加明)；N2(琥珀胆碱)。', tip: '記代表藥：毛果、新斯的明、阿托品、琥珀膽鹼。' },
+      { id: 's4', cat: '簡答專題與1-20', emoji: '💉', term: '简答4. 过敏性休克宜首选肾上腺素原因', answer: '既收缩血管、兴奋心脏、升高血压；又松弛支气管平滑肌、减少过敏介质释放、消除支气管粘膜水肿。', tip: '升壓+平喘，一箭雙鵰。' },
+      { id: 's5', cat: '簡答專題與1-20', emoji: '❤️', term: '简答5. 普萘洛尔和卡托普利的降压机制', answer: '普萘洛尔：阻断心肌β1减心输出量；阻断肾脏β1减肾素释放；阻断突触前β2取消正反馈；中枢β阻断降交感紧张力。\n卡托普利：减AngⅡ形成；减缓激肽水解扩血管；增PGE2/PGI2合成舒张血管；减醛固酮释放减轻水钠潴留。', tip: '普萘抑心抑腎素；卡托抑AngⅡ保緩激肽。' },
+      { id: 's6', cat: '簡答專題與1-20', emoji: '❄️', term: '简答6. 氯丙嗪的药理作用及临床应用', answer: '中枢(安定、抗精神分裂首选急性好慢性差、镇吐除晕车外各种呕吐、影响体温调节与哌替啶异丙嗪组成冬眠合剂、加强中枢抑制药)；自主神经(阻断M受体)；内分泌(催乳素增加)。', tip: '冬眠合劑：氯丙嗪+哌替啶+異丙嗪。' },
+      { id: 's7', cat: '簡答專題與1-20', emoji: '⚖️', term: '简答7. 吗啡与度冷丁作用异同', answer: '相同：中枢镇痛镇静欣快呼吸抑制催吐、胆道支气管平滑肌收缩、扩血管体位性低血压；应用：急性锐痛、心源性哮喘。\n不同：镇咳/缩瞳/止泻(吗啡有、度冷丁无)；麻前给药/人工冬眠(度冷丁有)。', tip: '嗎啡止瀉縮瞳止咳，度冷丁冬眠麻前。' },
+      { id: 's8', cat: '簡答專題與1-20', emoji: '🫁', term: '简答8. 吗啡治疗心源性哮喘机制', answer: '1.抑制呼吸作用 2.镇静作用 3.扩张外周血管。', tip: '三點：抑呼、鎮靜、擴外周血管。' },
+      { id: 's9', cat: '簡答專題與1-20', emoji: '💊', term: '简答9. 吗啡药理作用、应用及不良反应', answer: '中枢：镇痛镇静、呼吸抑制催吐、促CRH/ADH释放。\n外周：兴奋胃肠平滑肌、Oddi括约肌诱发胆绞痛、体位性低血压、提高膀胱括约肌张力。\n应用：疼痛、心源性哮喘、腹泻、咳嗽。\n不良反应：恶心呕吐嗜睡眩晕、耐受及依赖性、急性中毒。', tip: '注意加重膽絞痛。' },
+      { id: 's10', cat: '簡答專題與1-20', emoji: '🚨', term: '简答10. 吗啡急性中毒表现', answer: '1.昏迷 2.针尖样瞳孔 3.呼吸高度抑制 4.血压降低。', tip: '睡死、針眼、不喘氣、血壓降。' },
+      { id: 's11', cat: '簡答專題與1-20', emoji: '🔥', term: '简答11. 镇痛药和解热镇痛抗炎药共同作用及镇痛机理', answer: '解热镇痛抗炎药：降低发热体温(正常无影响)、中等镇痛用于钝痛、抗炎抗风湿(苯胺类无此作用)，机制为抑制环氧化酶(COX)减少PG合成。\n镇痛药(吗啡类)：机制为兴奋中枢阿片受体，激活体内抗痛系统。', tip: 'COX→PG vs 阿片受體。' },
+      { id: 's12', cat: '簡答專題與1-20', emoji: '⚠️', term: '简答12. 阿司匹林不良反应', answer: '1.胃肠道反应(上腹不适、溃疡出血) 2.凝血障碍(出血时间延长) 3.变态反应(荨麻疹、哮喘) 4.水杨酸反应(>5g/天致恶心眩晕耳鸣) 5.肝肾损害。', tip: '胃出血、凝血慢、哮喘、水楊酸反應。' },
+      { id: 's13', cat: '簡答專題與1-20', emoji: '🌡️', term: '简答13. 阿司匹林与氯丙嗪对体温影响区别', answer: '阿司匹林：抑制下丘脑PG合成，只影响散热，使发热体温降至正常，用于感冒发热。\n氯丙嗪：抑制下丘脑体温调节中枢，影响产热散热，使体温随环境改变可降至正常以下，用于人工冬眠。', tip: '阿司匹林不降正常體溫。' },
+      { id: 's14', cat: '簡答專題與1-20', emoji: '⚔️', term: '简答14. 解热镇痛抗炎药 vs 吗啡类镇痛药对比', answer: '解热镇痛：中等/外周/抑PG合成/无成瘾/无呼吸抑制/慢性钝痛。\n吗啡类：强/中枢/激动阿片受体/有成瘾/有呼吸抑制/急性剧痛。', tip: '鈍痛找阿司匹林，銳痛找嗎啡。' },
+      { id: 's15', cat: '簡答專題與1-20', emoji: '🩸', term: '简答15. 阿司匹林药理作用和用途', answer: '解热镇痛(感冒发热、头痛神经痛术后创口痛)、抗炎抗风湿(风湿/类风湿关节炎)、抗血栓形成(急性心梗、冠心病及动脉粥样硬化二级预防)。', tip: '退熱、鎮痛、抗炎、抗血栓。' },
+      { id: 's16', cat: '簡答專題與1-20', emoji: '🤧', term: '简答16. 组胺药分类、用途及不良反应', answer: 'H1阻断药：变态反应性疾病、镇静镇吐/晕动病；不良反应：嗜睡、口干厌食恶心。\nH2阻断药(~替丁)：抑制胃酸分泌用于胃/十二指肠溃疡；不良反应：恶心便秘乏力头晕皮疹、偶见血小板减少、老人肝肾不良致精神错乱。', tip: 'H1治過敏暈車，H2(替丁)治胃潰瘍。' },
+      { id: 's17', cat: '簡答專題與1-20', emoji: '💧', term: '简答17. 利尿药分类及机制', answer: '共同机制：抑制肾小管重吸收水电解质。\n高效(呋塞米)：抑制髓袢升支粗段NaCl重吸收。\n中效(氢氯噻嗪)：抑制远曲小管近端NaCl重吸收。\n低效(螺内酯)：抑制远曲小管和集合管NaCl交换。', tip: '由上往下記：髓袢→遠曲近端→集合管。' },
+      { id: 's18', cat: '簡答專題與1-20', emoji: '🩺', term: '简答18. 抗高血压药分类及代表药', answer: '利尿降压(氢氯噻嗪)、钙通道阻滞(硝苯地平/尼群地平)、β受体阻滞(美托洛尔)、RAS抑制(卡托普利/氯沙坦/雷米吉仑)、交感神经抑制(可乐定/美加明/利舍平/酚妥拉明/哌唑嗪/拉贝洛尔)、扩血管药。', tip: '五大家族+擴血管藥。' },
+      { id: 's19', cat: '簡答專題與1-20', emoji: '💓', term: '简答19. 强心苷不良反应防治', answer: '预防：避低钾/高钙/低镁/肝肾不全；注意先兆室性早搏/室速；注意补钾。\n治疗：停药及停排钾利尿药；酌情补钾但缓慢型慎用；快速型用苯妥英钠/利多卡因；传导阻滞/心动过缓用阿托品。', tip: '快用苯妥英/利多，慢用阿托品。' },
+      { id: 's20', cat: '簡答專題與1-20', emoji: '🫀', term: '简答20. 抗心绞痛药分类及代表', answer: '硝酸酯类(硝酸甘油)、β受体阻断药(普萘洛尔)、钙拮抗剂(硝苯地平)。', tip: '硝甘、普萘、硝苯。' },
+
+      // 四、簡答 21～40
+      { id: 's21', cat: '簡答21-40', emoji: '🤝', term: '简答21. 普萘洛尔和硝酸甘油合用', answer: '硝酸甘油缩小心室容积降室壁张力(缺点反射性心率加快)；普萘洛尔减慢心率(缺点心室容积增大耗氧增加)。合用优劣互补。', tip: '完美互補降耗氧。' },
+      { id: 's22', cat: '簡答21-40', emoji: '🫄', term: '简答22. 抗消化性溃疡药分类及代表', answer: '抗酸药(氢氧化镁/三硅酸镁/氢氧化铝)；抑胃酸药(PPI奥美拉唑/雷贝拉唑、H2西咪替丁/雷尼替丁、M1哌仑西平、胃泌素丙谷胺)；胃粘膜保护药(前列腺素/前列环素)；抗Hp药(铋制剂/硫糖铝、阿莫西林/甲硝唑/四环素)。', tip: '抗酸、抑酸、護膜、殺Hp。' },
+      { id: 's23', cat: '簡答21-40', emoji: '⚡', term: '简答23. 糖皮质激素药理作用', answer: '抗炎、抗免疫(细胞免疫更强)、抗毒(提高对内毒素耐受，不中和内毒素)、抗休克、血液系统(五多三少：RBC/Hb/Pt/纤维蛋白原/中性粒细胞多，淋巴/单核/嗜酸性少)、中枢兴奋(失眠/精神失常)、促胃酸胃蛋白酶分泌。', tip: '記牢血液「五多三少」！' },
+      { id: 's24', cat: '簡答21-40', emoji: '📋', term: '简答24. 糖皮质激素临床应用', answer: '肾上腺皮质功能不全、严重感染、防炎症后遗症、自身免疫病、器官移植排斥、过敏性疾病、休克、血液病、皮肤病。', tip: '替補、抗炎、抗免疫、抗休克。' },
+      { id: 's25', cat: '簡答21-40', emoji: '🌕', term: '简答25. 糖皮质激素不良反应', answer: '长期应用：类肾上腺皮质亢进(满月脸/向心性肥胖/糖尿病/高血压)；诱发加重溃疡；诱发加重感染；骨质疏松/发育迟缓/肌肉萎缩/伤口难愈合；动脉粥样硬化；精神失常。\n停药反应：医源性肾上腺皮质功能不全；反跳现象及停药症状。', tip: '滿月臉、高血壓、潰瘍、感染、骨質疏鬆。' },
+      { id: 's26', cat: '簡答21-40', emoji: '🍬', term: '简答26. 胰岛素临床应用及不良反应', answer: '应用：Ⅰ型唯一药、Ⅱ型控制不佳/合并重度感染、酮症酸中毒/高渗昏迷、与葡萄糖同用促钾内流/极化液、应激状态。\n不良反应：低血糖反应、过敏反应、耐受性、反应性高血糖。', tip: 'Ⅰ型糖尿病唯一藥物。' },
+      { id: 's27', cat: '簡答21-40', emoji: '📉', term: '简答27. 磺酰脲类药理作用', answer: '降血糖(促生长抑素释放、减胰高血糖素)、影响水排泄、影响凝血功能。', tip: '降糖、調水、影響凝血。' },
+      { id: 's28', cat: '簡答21-40', emoji: '🏃', term: '简答28. 双胍类药理作用', answer: '不刺激胰岛素释放，对正常人无影响。①增肌肉无氧糖酵解促葡萄糖摄取利用；②减肝糖异生降肠道吸收；③增胰岛素受体结合；④降胰高血糖素。', tip: '對正常人血糖無影響。' },
+      { id: 's29', cat: '簡答21-40', emoji: '🧬', term: '简答29. 抗菌药物作用机制分类', answer: '①干扰细菌细胞壁合成(β-内酰胺类)；②增胞浆膜通透性(多黏菌素、制霉菌素、两性霉素B、咪唑类)；③抑蛋白质合成(氨基糖苷、四环素、大环内酯、氯霉素、林可霉素)；④抗叶酸代谢(磺胺、TMP)；⑤抑核酸代谢(利福平、喹诺酮抑DNA回旋酶)。', tip: '壁、膜、蛋白、葉酸、核酸。' },
+      { id: 's30', cat: '簡答21-40', emoji: '🧩', term: '简答30. 磺胺类作用机制', answer: '结构似PABA，竞争性抑制二氢叶酸合成酶，阻碍二氢叶酸形成，影响核酸合成，抑菌繁殖。', tip: '似PABA→競爭抑二氫葉酸合成酶。' },
+      { id: 's31', cat: '簡答21-40', emoji: '🩺', term: '简答31. 防治青霉素过敏性休克及原因', answer: '一问二试三准备(问过敏史；初次/换批号/停用2次以上必皮试；备AD等急救药，必要时加氢化可的松；避滥用和局部用药；避饥饿用药后观察半小时；临用前配制)。\n原因：降解产物青霉噻唑蛋白、青霉烯酸、6-APA高分子聚合物所致。', tip: '一問二試三準備，搶救首選AD。' },
+      { id: 's32', cat: '簡答21-40', emoji: '🏭', term: '简答32. 大环内酯类及机制', answer: '红霉素、阿奇霉素、克拉霉素、罗红霉素、乙酰螺旋霉素。与细菌核糖体50S亚基结合，抑转肽与mRNA位移，抑蛋白质合成。', tip: '結合50S亞基抑蛋白合成。' },
+      { id: 's33', cat: '簡答21-40', emoji: '👂', term: '简答33. 氨基糖苷类共同特点', answer: 'G+/G-均有效(尤其G-杆菌)，静止期杀菌药；均抑蛋白质合成；口服难吸收、分布细胞外液、原型肾排泄、碱化尿液增强疗效；不良反应为第八对脑神经损害、肾损害、过敏、阻断神经肌接头。', tip: '耳腎過敏神經肌阻斷。' },
+      { id: 's34', cat: '簡答21-40', emoji: '⚡', term: '简答34. 氨基糖苷类杀菌特点', answer: '快速杀菌药。①速率和持续时间与浓度呈正相关；②仅对需氧菌有效，厌氧菌无效；③存在PAE；④初次接触效应；⑤碱性环境活性增强。', tip: '濃度依賴、只殺需氧、鹼性更強。' },
+      { id: 's35', cat: '簡答21-40', emoji: '🟡', term: '简答35. 四环素类及机制', answer: '四环素、多西环素、米诺环素。抑制蛋白质合成。', tip: '抑蛋白合成。' },
+      { id: 's36', cat: '簡答21-40', emoji: '🚫', term: '简答36. 氯霉素类作用机制', answer: '抑制蛋白质合成。', tip: '小心灰嬰綜合徵！' },
+      { id: 's37', cat: '簡答21-40', emoji: '🫁', term: '简答37. 异烟肼作用机制', answer: '①抑制结核菌分枝杆菌酸合成；②与结核菌辅酶结合干扰DNA和RNA合成，对代谢活力强者作用更强。', tip: '專克結核分枝桿菌酸。' },
+      { id: 's38', cat: '簡答21-40', emoji: '🧊', term: '简答38. 局麻药作用机制', answer: '阻滞Na+内流，阻止神经细胞动作电位产生，抑制冲动传导。', tip: '關掉鈉離子通道。' },
+      { id: 's39', cat: '簡答21-40', emoji: '😴', term: '简答39. 苯二氮卓类作用机制', answer: '兴奋中枢BZ受体，增强抑制性神经递质GABA受体活动，增加Cl-通道开放频率。', tip: '增加氯離子通道開放「頻率」。' },
+      { id: 's40', cat: '簡答21-40', emoji: '🙃', term: '简答40. 氯丙嗪所致低血压能否用Adr纠正', answer: '不能，因为氯丙嗪阻断α受体，翻转肾上腺素的升压效应。', tip: '越打血壓越低！' },
+
+      // 五、簡答 41～53
+      { id: 's41', cat: '簡答41-53', emoji: '❤️', term: '简答41. 抗慢性心功能不全药共同药理学基础', answer: '降低心肌耗氧量。', tip: '核心五個字：降低心肌耗氧量。' },
+      { id: 's42', cat: '簡答41-53', emoji: '🔥', term: '简答42. 解热镇痛抗炎药共同机制', answer: '抑制环氧化酶(COX)，减少前列腺素(PG)合成。', tip: '抑COX → 減PG。' },
+      { id: 's43', cat: '簡答41-53', emoji: '🦴', term: '简答43. 喹诺酮类不良反应', answer: '胃肠道反应、神经系统反应、过敏反应、软骨损害、其他(肌无力/肌痛/肝肾损害)。', tip: '標誌性副作用：軟骨損害。' },
+      { id: 's44', cat: '簡答41-53', emoji: '💦', term: '简答44. 呋塞米作用、应用及不良反应', answer: '作用：利尿、扩血管。\n应用：严重水肿、急性肺水肿脑水肿、急慢性肾衰、加速毒物排出、高钾高钙血症。\n不良反应：水电解质紊乱、耳毒性、胃肠反应、高尿酸血症。', tip: '高鉀高鈣用呋塞米，防耳毒低鉀。' },
+      { id: 's45', cat: '簡答41-53', emoji: '🧂', term: '简答45. 氢氯噻嗪作用、应用及不良反应', answer: '作用：利尿、抗利尿、降压。\n应用：轻中度水肿、高血压、尿崩症。\n不良反应：电解质紊乱、高血糖/高脂/高尿酸代谢异常、过敏。', tip: '還能「抗利尿」治尿崩症！' },
+      { id: 's46', cat: '簡答41-53', emoji: '🩸', term: '简答46. 酚妥拉明临床应用', answer: '外周血管痉挛性疾病、防组织坏死、抗休克、顽固性充血性心衰、嗜铬细胞瘤。', tip: 'α阻斷，擴血管。' },
+      { id: 's47', cat: '簡答41-53', emoji: '💓', term: '简答47. 异丙肾上腺素临床应用', answer: '缓慢型心跳骤停、Ⅲ度房室传导阻滞(舌下)、支气管哮喘急性发作、感染性休克。', tip: 'β激動：強心平喘。' },
+      { id: 's48', cat: '簡答41-53', emoji: '☕', term: '简答48. 麻黄碱特点', answer: '兴奋心脏/收缩血管/舒张支气管作用弱而持久；明显中枢兴奋作用；连续应用易产生快速耐受性。', tip: '弱而持久、中樞興奮、快速耐受。' },
+      { id: 's49', cat: '簡答41-53', emoji: '📉', term: '简答49. 普萘洛尔临床应用', answer: '心律失常、心绞痛、高血压、甲亢。', tip: '四大適應症必背！' },
+      { id: 's50', cat: '簡答41-53', emoji: '💉', term: '简答50. 肾上腺素与局麻药配伍原因', answer: '收缩局部血管，延缓局麻药吸收，延长麻醉时间，减少吸收中毒(远肢部位禁止，防局部坏死)。', tip: '手指腳趾等遠端禁用！' },
+      { id: 's51', cat: '簡答41-53', emoji: '😴', term: '简答51. 地西泮药理作用、机制及应用', answer: '作用：抗焦虑(降边缘系统/海马/杏仁核放电)；镇静催眠(延NREM第2期缩3/4期减梦游)；抗惊厥抗癫痫(静注为癫痫持续状态首选)；中枢肌松。\n机制：BZ增强GABA与受体结合增加Cl-通道开放频率。\n不良反应：毒性低，头晕乏力嗜睡，中毒用BZ特异性拮抗药。\n应用：焦虑症、失眠及术前镇静、惊厥癫痫、各种肌紧张。', tip: '癲癇持續狀態首選靜注地西泮。' },
+      { id: 's52', cat: '簡答41-53', emoji: '📈', term: '简答52. 巴比妥类剂量反应', answer: '随剂量增加引起镇静→催眠→抗惊厥→麻醉→过量麻痹生命中枢致死。', tip: '劑量遞增階梯反應。' },
+      { id: 's53', cat: '簡答41-53', emoji: '⚡', term: '简答53. 苯妥英钠临床应用', answer: '癫痫(大发作首选，小发作无效)、中枢神经痛(三叉/舌咽/坐骨神经)、心律失常。', tip: '大發作首選，小發作無效！' }
+    ];
+
+    const COMPARE_DATA = [
+      {
+        title: '1. 阿托品 vs 毛果芸香碱（對眼的作用與用途）', badge: '傳出神經必考', color: 'from-mint-500 to-teal-500',
+        headers: ['對比項目', '阿托品（M阻斷）', '毛果芸香鹼（M激動）'],
+        rows: [
+          { item: '瞳孔', a: '散瞳（阻斷虹膜括約肌M受體）', b: '縮瞳（激動虹膜括約肌M受體）', tip: '阿托品放大小窗，毛果縮小窗戶。' },
+          { item: '眼內壓', a: '升高（前房角變窄阻礙回流）', b: '降低（促進房水回流）', tip: '青光眼禁用阿托品！' },
+          { item: '調節作用', a: '調節麻痺（視近模糊視遠清）', b: '調節痙攣（視近清視遠模糊）', tip: '阿托品驗光，毛果治青光眼。' },
+          { item: '臨床用途', a: '虹膜睫狀體炎、散瞳查眼底、驗光配鏡', b: '青光眼、虹膜睫狀體炎', tip: '兩者都可用於虹膜睫狀體炎。' }
+        ]
+      },
+      {
+        title: '2. 解熱鎮痛藥 vs 嗎啡類鎮痛藥', badge: '簡答高頻', color: 'from-indigoX-500 to-violet-500',
+        headers: ['對比項目', '解熱鎮痛藥（阿司匹林）', '嗎啡類鎮痛藥'],
+        rows: [
+          { item: '強度與部位', a: '中等 / 外周為主', b: '強 / 中樞為主', tip: '鈍痛找阿司匹林，銳痛找嗎啡。' },
+          { item: '作用機制', a: '抑制 COX → 減少 PG 合成', b: '激動中樞阿片受體激活抗痛系統', tip: 'PG vs 阿片受體。' },
+          { item: '成癮/呼吸抑制', a: '❌ 無成癮性、無呼吸抑制', b: '✅ 有成癮性、有呼吸抑制', tip: '臨床管制核心區別。' },
+          { item: '應用', a: '慢性鈍痛（頭痛、神經痛等）', b: '急性劇痛、心源性哮喘', tip: '一個鈍痛一個劇痛。' }
+        ]
+      },
+      {
+        title: '3. 嗎啡 vs 度冷丁（哌替啶）', badge: '鎮痛藥易混', color: 'from-zest-400 to-orange-500',
+        headers: ['對比項目', '嗎啡', '度冷丁（哌替啶）'],
+        rows: [
+          { item: '相同點', a: '鎮痛鎮靜欣快呼吸抑制催吐、擴血管', b: '同左（急性銳痛、心源性哮喘均可）', tip: '均屬阿片類鎮痛藥。' },
+          { item: '鎮咳 / 縮瞳', a: '✅ 有（針尖樣瞳孔）', b: '❌ 無明顯作用', tip: '區分關鍵看止咳和瞳孔。' },
+          { item: '止瀉 / 麻前冬眠', a: '✅ 止瀉；❌ 不作麻前', b: '❌ 不止瀉；✅ 麻前給藥、人工冬眠', tip: '嗎啡止瀉，度冷丁冬眠。' }
+        ]
+      },
+      {
+        title: '4. 阿司匹林 vs 氯丙嗪對體溫影響', badge: '機制對比', color: 'from-coral-400 to-rose-500',
+        headers: ['對比項目', '阿司匹林', '氯丙嗪'],
+        rows: [
+          { item: '機制', a: '抑制下丘腦 PG 合成', b: '抑制下丘腦體溫調節中樞', tip: '只影響散熱 vs 影響產熱與散熱。' },
+          { item: '體溫變化', a: '只降發熱體溫至正常', b: '隨環境溫度升降，可降至正常以下', tip: '正常人吃阿司匹林不會降溫。' },
+          { item: '應用', a: '感冒發熱', b: '人工冬眠及低溫麻醉', tip: '冬眠合劑：氯丙嗪+哌替啶+異丙嗪。' }
+        ]
+      },
+      {
+        title: '5. 普萘洛爾 + 硝酸甘油合用互補', badge: '抗心絞痛', color: 'from-sky-500 to-indigoX-500',
+        headers: ['藥物', '優點', '缺點（合用互補點）'],
+        rows: [
+          { item: '硝酸甘油', a: '縮小心室容積，降低室壁張力', b: '易致反射性心率加快', tip: '普萘洛爾正好減慢心率！' },
+          { item: '普萘洛爾', a: '減慢心率，減少心肌耗氧', b: '使心室容積增大、射血時間延長', tip: '硝酸甘油正好縮小心室容積！' }
+        ]
+      },
+      {
+        title: '6. H1 vs H2 受體阻斷藥', badge: '組胺藥', color: 'from-emerald-500 to-mint-600',
+        headers: ['對比項目', 'H1 受體阻斷藥', 'H2 受體阻斷藥（~替丁）'],
+        rows: [
+          { item: '臨床用途', a: '變態反應性疾病、鎮靜鎮吐、暈動病', b: '抑制胃酸分泌，治胃及十二指腸潰瘍', tip: '皮膚過敏找H1，胃潰瘍找H2。' },
+          { item: '不良反應', a: '嗜睡、口乾、厭食、噁心', b: '噁心便秘乏力頭暈皮疹，老人可致精神錯亂', tip: 'H1吃多了想睡覺。' }
+        ]
+      },
+      {
+        title: '7. 高效 / 中效 / 低效利尿藥', badge: '泌尿系統核心', color: 'from-purple-500 to-indigoX-500',
+        headers: ['分類', '代表藥', '作用部位與特點'],
+        rows: [
+          { item: '高效利尿藥', a: '呋塞米', b: '髓袢升支粗段；嚴重水腫/肺水腫；注意耳毒、低鉀、高尿酸', tip: '最猛利尿藥。' },
+          { item: '中效利尿藥', a: '氫氯噻嗪', b: '遠曲小管近端；高血壓、尿崩症；注意高糖/高脂/高尿酸', tip: '高血壓基礎藥，還能治尿崩。' },
+          { item: '低效利尿藥', a: '螺內酯', b: '遠曲小管及集合管；保鉀利尿，拮抗醛固酮', tip: '注意高血鉀。' }
+        ]
+      }
+    ];
+
+    const QUIZ_BANK = [
+      { q: '口服藥物經胃腸道吸收後，在到達全身血循環前先通過肝臟被代謝滅活，有效藥量減少的現象稱為？', opts: ['肝腸循環', '首過消除', '後遺效應', '二重感染'], ans: 1, exp: '首過消除（首關效應）是指經肝臟代謝或膽汁排泄使進入全身血循環的藥量明顯減少。' },
+      { q: '下列哪項參數用以表示藥物的安全性？', opts: ['效價強度', '最大效應', '治療指數 (LD50/ED50)', '生物利用度'], ans: 2, exp: '治療指數 LD50/ED50 比值越大，藥物安全性越高。' },
+      { q: '敵百虫口服中毒時，下列哪種溶液嚴禁用於洗胃？', opts: ['生理鹽水', '碳酸氫鈉溶液', '溫水', '硫酸鎂導瀉'], ans: 1, exp: '敵百虫在鹼性環境下會轉變為毒性更強的敵敵畏！' },
+      { q: '對硫磷中毒時，不宜用下列哪種溶液洗胃？', opts: ['生理鹽水', '高錳酸鉀', '2%碳酸氫鈉', '溫開水'], ans: 1, exp: '對硫磷遇高錳酸鉀會被氧化成毒性更強的對氧磷。' },
+      { q: '阿托品對眼的作用不包括下列哪一項？', opts: ['散瞳', '升高眼內壓', '調節麻痺', '縮瞳'], ans: 3, exp: '縮瞳、降低眼內壓、調節痙攣是毛果芸香鹼的作用。' },
+      { q: '過敏性休克的首選搶救藥物是？', opts: ['去甲腎上腺素', '異丙腎上腺素', '腎上腺素', '阿托品'], ans: 2, exp: '腎上腺素既能收縮血管升壓、興奮心臟，又能舒張支氣管平滑肌、消除水腫。' },
+      { q: '氯丙嗪引起的低血壓不能用腎上腺素糾正，原因是？', opts: ['引起嚴重心律失常', '阻斷α受體導致升壓作用翻轉', '抑制呼吸', '引起低血糖'], ans: 1, exp: 'α受體被阻斷後，β2擴血管占優，腎上腺素反而使血壓進一步下降。' },
+      { q: '嗎啡急性中毒的典型表現不包括？', opts: ['昏迷', '針尖樣瞳孔', '呼吸高度抑制', '瞳孔散大'], ans: 3, exp: '嗎啡急性中毒表現為昏迷、針尖樣瞳孔、呼吸高度抑制、血壓降低。' },
+      { q: '與嗎啡相比，度冷丁（哌替啶）不具有的作用是？', opts: ['鎮痛鎮靜', '呼吸抑制', '鎮咳與縮瞳', '治療心源性哮喘'], ans: 2, exp: '鎮咳、縮瞳、止瀉是嗎啡有而度冷丁無的。' },
+      { q: '阿司匹林與氯丙嗪對體溫影響的區別是？', opts: ['阿司匹林可降至正常以下', '阿司匹林只降發熱體溫，不影響正常體溫', '氯丙嗪只影響散熱', '阿司匹林用於人工冬眠'], ans: 1, exp: '阿司匹林抑PG合成只降發熱體溫；氯丙嗪抑調節中樞使體溫隨環境升降。' },
+      { q: '組胺 H2 受體阻斷藥（如西咪替丁、雷尼替丁）主要用於？', opts: ['暈動病', '皮膚黏膜變態反應', '胃及十二指腸潰瘍', '過敏性休克'], ans: 2, exp: 'H2阻斷藥抑制胃酸分泌，用於胃及十二指腸潰瘍。' },
+      { q: '高效利尿藥呋塞米的作用部位是？', opts: ['近曲小管', '髓袢升支粗段', '遠曲小管近端', '集合管'], ans: 1, exp: '呋塞米抑制髓袢升支粗段 NaCl 重吸收。' },
+      { q: '下列哪種利尿藥具有「抗利尿」作用，可用於治療尿崩症？', opts: ['呋塞米', '氫氯噻嗪', '螺內酯', '甘露醇'], ans: 1, exp: '氫氯噻嗪具有利尿、抗利尿、降壓作用，可用於尿崩症。' },
+      { q: '強心苷中毒引起的快速型心律失常可選用？', opts: ['阿托品', '苯妥英鈉或利多卡因', '異丙腎上腺素', '嗎啡'], ans: 1, exp: '快速型用苯妥英鈉/利多卡因；傳導阻滯或心動過緩用阿托品。' },
+      { q: '普萘洛爾和硝酸甘油合用抗心絞痛的好處是？', opts: ['消除成癮性', '優劣互補，共同降低心肌耗氧量', '防止耳毒性', '增強利尿'], ans: 1, exp: '硝酸甘油縮小心室容積，普萘洛爾減慢心率，兩者互補。' },
+      { q: '糖皮質激素「五多三少」中，減少的是？', opts: ['紅細胞', '血小板', '中性粒細胞', '淋巴細胞、單核細胞、嗜酸性粒細胞'], ans: 3, exp: '五多：RBC/Hb/Pt/纖維蛋白原/中性粒；三少：淋巴/單核/嗜酸性。' },
+      { q: '治療Ⅰ型糖尿病的唯一藥物是？', opts: ['雙胍類', '磺酰脲類', '胰島素', '糖皮質激素'], ans: 2, exp: '胰島素是Ⅰ型糖尿病的唯一藥物。' },
+      { q: '對正常人血糖無影響的降糖藥是？', opts: ['胰島素', '雙胍類', '磺酰脲類', '阿司匹林'], ans: 1, exp: '雙胍類不刺激胰島素釋放，對正常人血糖無影響。' },
+      { q: '磺胺類藥物的抗菌機制是競爭性抑制？', opts: ['細胞壁合成酶', '二氫葉酸合成酶', 'DNA回旋酶', '核糖體50S亞基'], ans: 1, exp: '磺胺類結構似 PABA，競爭性抑制二氫葉酸合成酶。' },
+      { q: '新生兒「灰嬰綜合徵」是由哪種藥物引起？', opts: ['青霉素', '氯霉素', '四環素', '紅霉素'], ans: 1, exp: '新生兒肝腎發育不全致氯霉素蓄積中毒。' },
+      { q: '喹諾酮類藥物的典型不良反應之一是？', opts: ['灰嬰綜合徵', '軟骨損害', '水楊酸反應', '滿月臉'], ans: 1, exp: '喹諾酮類不良反應含胃腸、神經、過敏及軟骨損害。' },
+      { q: '異煙肼抗結核的主要機制之一是抑制？', opts: ['二氫葉酸合成酶', '分枝桿菌酸合成', '細胞壁黏肽', '環氧化酶'], ans: 1, exp: '異煙肼抑制結核菌分枝桿菌酸合成並干擾DNA/RNA合成。' },
+      { q: '局麻藥的作用機制是？', opts: ['促進K+外流', '阻滯Na+內流', '抑AChE', '增加Cl-內流'], ans: 1, exp: '阻滯Na+內流，阻止動作電位產生，抑制神經衝動傳導。' },
+      { q: '靜脈注射治療癲癇持續狀態的首選藥物是？', opts: ['苯妥英鈉', '地西泮', '氯丙嗪', '嗎啡'], ans: 1, exp: '地西泮靜注是治療癲癇持續狀態的首選藥。' },
+      { q: '苯妥英鈉對下列哪種疾病首選但對小發作無效？', opts: ['焦慮症', '癲癇大發作', '心源性哮喘', '高血壓'], ans: 1, exp: '苯妥英鈉是癲癇大發作首選，對小發作無效。' }
+    ];
+
+    // ==================== 狀態管理與 LocalStorage ====================
+    const STORAGE_KEY = 'pharma_full_master_v2';
+    let state = {
+      mastered: [],
+      streak: 0,
+      cat: '全部',
+      status: 'all',
+      search: '',
+      index: 0,
+      order: FLASHCARDS.map(c => c.id)
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (Array.isArray(saved.mastered)) state.mastered = saved.mastered;
+      if (typeof saved.streak === 'number') state.streak = saved.streak;
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ mastered: state.mastered, streak: state.streak }));
+      } catch (e) {}
+      updateDashboard();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-4');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 1800);
+    }
+
+    function updateDashboard() {
+      const total = FLASHCARDS.length;
+      const done = state.mastered.length;
+      const rate = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-mastered').textContent = done;
+      document.getElementById('stat-streak').textContent = state.streak;
+      document.getElementById('stat-rate').textContent = rate + '%';
+      document.getElementById('overall-progress').style.width = rate + '%';
+    }
+
+    // 匯出 / 匯入 JSON 備份
+    function exportBackup() {
+      const data = JSON.stringify({ mastered: state.mastered, streak: state.streak, exportedAt: new Date().toISOString() }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '藥理大作戰_學習進度備份.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 備份！');
+    }
+    function importBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = JSON.parse(reader.result);
+          if (Array.isArray(obj.mastered)) state.mastered = obj.mastered;
+          if (typeof obj.streak === 'number') state.streak = obj.streak;
+          saveState();
+          renderCard();
+          renderLibrary(document.getElementById('lib-search').value);
+          showToast('備份匯入成功！');
+        } catch (err) {
+          showToast('檔案格式錯誤，請選擇正確的 JSON 備份');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // 簡易 Confetti 彩帶效果
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#10b981', '#6366f1', '#f97316', '#f43f5e', '#38bdf8'];
+      const pieces = Array.from({ length: 42 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+        y: canvas.height * 0.4,
+        vx: (Math.random() - 0.5) * 10,
+        vy: -Math.random() * 10 - 4,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 60
+      }));
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        pieces.forEach(p => {
+          if (p.life <= 0) return;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.life--;
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, p.life / 60);
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        });
+        ctx.globalAlpha = 1;
+        if (alive) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      step();
+    }
+
+    // 分頁切換
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = 'tab-btn flex-shrink-0 px-4 py-2 rounded-2xl text-sm font-bold transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80';
+        });
+        btn.className = 'tab-btn flex-shrink-0 px-4 py-2 rounded-2xl text-sm font-bold transition-all bg-indigoX-600 text-white shadow-sm';
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + t).classList.remove('hidden');
+      });
+    });
+
+    // ==================== 模組一：全能記憶卡 ====================
+    const CATS = ['全部', '名詞解釋-未編號', '名詞解釋1-39', '簡答專題與1-20', '簡答21-40', '簡答41-53'];
+
+    function renderCatFilters() {
+      const wrap = document.getElementById('fc-cat-filters');
+      wrap.innerHTML = '';
+      CATS.forEach(c => {
+        const active = c === state.cat;
+        const btn = document.createElement('button');
+        btn.textContent = c;
+        btn.className = `px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all border ${
+          active ? 'bg-slate-800 text-white border-slate-800 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+        }`;
+        btn.addEventListener('click', () => {
+          state.cat = c;
+          state.index = 0;
+          renderCatFilters();
+          renderCard();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function getFilteredDeck() {
+      const map = new Map(FLASHCARDS.map(c => [c.id, c]));
+      const kw = state.search.trim().toLowerCase();
+      return state.order.map(id => map.get(id)).filter(c => {
+        if (!c) return false;
+        if (state.cat !== '全部' && c.cat !== state.cat) return false;
+        const isDone = state.mastered.includes(c.id);
+        if (state.status === 'mastered' && !isDone) return false;
+        if (state.status === 'unmastered' && isDone) return false;
+        if (kw && !(c.term.toLowerCase().includes(kw) || c.answer.toLowerCase().includes(kw) || c.tip.toLowerCase().includes(kw))) return false;
+        return true;
+      });
+    }
+
+    function renderCard() {
+      const deck = getFilteredDeck();
+      const stage = document.getElementById('flashcard-stage');
+      const empty = document.getElementById('fc-empty');
+      if (!deck.length) {
+        stage.classList.add('hidden');
+        empty.classList.remove('hidden');
+        document.getElementById('card-counter').textContent = '第 0 / 0 張';
+        return;
+      }
+      stage.classList.remove('hidden');
+      empty.classList.add('hidden');
+      if (state.index >= deck.length) state.index = 0;
+      if (state.index < 0) state.index = deck.length - 1;
+
+      const card = deck[state.index];
+      document.getElementById('flashcard').classList.remove('flipped');
+      document.getElementById('card-counter').textContent = `第 ${state.index + 1} / ${deck.length} 張`;
+      document.getElementById('card-cat-tag').textContent = card.cat;
+      document.getElementById('card-emoji').textContent = card.emoji;
+      document.getElementById('card-term').textContent = card.term;
+      document.getElementById('card-answer').textContent = card.answer;
+      document.getElementById('card-tip').textContent = card.tip;
+
+      const badge = document.getElementById('card-status-badge');
+      if (state.mastered.includes(card.id)) {
+        badge.textContent = '✅ 已掌握';
+        badge.className = 'px-2.5 py-0.5 rounded-full bg-mint-50 text-mint-600 font-bold';
+      } else {
+        badge.textContent = '待掌握';
+        badge.className = 'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500';
+      }
+    }
+
+    document.getElementById('flashcard-stage').addEventListener('click', () => {
+      document.getElementById('flashcard').classList.toggle('flipped');
+    });
+    document.getElementById('fc-status-filter').addEventListener('change', e => {
+      state.status = e.target.value;
+      state.index = 0;
+      renderCard();
+    });
+    document.getElementById('fc-search').addEventListener('input', e => {
+      state.search = e.target.value;
+      state.index = 0;
+      renderCard();
+    });
+    document.getElementById('btn-shuffle').addEventListener('click', () => {
+      state.order = [...state.order].sort(() => Math.random() - 0.5);
+      state.index = 0;
+      renderCard();
+      showToast('已亂序洗牌 🔀');
+    });
+    document.getElementById('btn-prev').addEventListener('click', () => { state.index--; renderCard(); });
+    document.getElementById('btn-next').addEventListener('click', () => { state.index++; renderCard(); });
+    document.getElementById('btn-master').addEventListener('click', () => {
+      const deck = getFilteredDeck();
+      if (!deck.length) return;
+      const card = deck[state.index];
+      if (!state.mastered.includes(card.id)) state.mastered.push(card.id);
+      saveState();
+      renderLibrary(document.getElementById('lib-search').value);
+      showToast('已標記掌握 ✅');
+      state.index++;
+      renderCard();
+    });
+    document.getElementById('btn-review').addEventListener('click', () => {
+      const deck = getFilteredDeck();
+      if (!deck.length) return;
+      const card = deck[state.index];
+      state.mastered = state.mastered.filter(id => id !== card.id);
+      saveState();
+      renderLibrary(document.getElementById('lib-search').value);
+      showToast('已移回未掌握 🔄');
+      state.index++;
+      renderCard();
+    });
+    document.getElementById('btn-reset-fc').addEventListener('click', () => {
+      state.mastered = [];
+      state.streak = 0;
+      saveState();
+      renderCard();
+      renderLibrary(document.getElementById('lib-search').value);
+      showToast('進度已重置！');
+    });
+
+    document.addEventListener('keydown', e => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (document.getElementById('tab-flashcards').classList.contains('hidden')) return;
+      if (e.code === 'Space') { e.preventDefault(); document.getElementById('flashcard').classList.toggle('flipped'); }
+      else if (e.code === 'ArrowRight') { state.index++; renderCard(); }
+      else if (e.code === 'ArrowLeft') { state.index--; renderCard(); }
+    });
+
+    // ==================== 模組二：機制對對碰 ====================
+    function renderCompare() {
+      const wrap = document.getElementById('compare-container');
+      wrap.innerHTML = COMPARE_DATA.map((g, gi) => `
+        <div class="bg-white rounded-3xl shadow-card border border-slate-100 overflow-hidden hover-lift">
+          <div class="px-5 py-3.5 bg-gradient-to-r ${g.color} text-white flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-base sm:text-lg">${g.title}</h3>
+            <span class="text-xs font-bold bg-white/25 px-3 py-1 rounded-full">${g.badge}</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-100">
+                <tr>
+                  <th class="py-3 px-4 font-bold w-1/4">${g.headers[0]}</th>
+                  <th class="py-3 px-4 font-bold">${g.headers[1]}</th>
+                  <th class="py-3 px-4 font-bold">${g.headers[2]}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${g.rows.map((r, ri) => `
+                  <tr class="cmp-row cursor-pointer hover:bg-indigoX-50/40" data-tip="ct-${gi}-${ri}">
+                    <td class="py-3 px-4 font-bold text-slate-700">${r.item}</td>
+                    <td class="py-3 px-4 text-slate-600">${r.a}</td>
+                    <td class="py-3 px-4 text-slate-600">${r.b}</td>
+                  </tr>
+                  <tr id="ct-${gi}-${ri}" class="hidden bg-mint-50/70">
+                    <td colspan="3" class="py-2.5 px-4 text-xs sm:text-sm text-mint-600 font-bold">💡 秒殺要點：${r.tip}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('.cmp-row').forEach(tr => {
+        tr.addEventListener('click', () => {
+          document.getElementById(tr.dataset.tip).classList.toggle('hidden');
+        });
+      });
+    }
+
+    // ==================== 模組三：闖關自測 (25題 + 錯題重練) ====================
+    let quizDeck = [], quizIdx = 0, quizCorrect = 0, quizWrongList = [], quizLocked = false;
+
+    function startQuiz(customList = null, label = '全章節闖關') {
+      quizDeck = customList ? [...customList] : [...QUIZ_BANK].sort(() => Math.random() - 0.5);
+      quizIdx = 0; quizCorrect = 0; quizWrongList = []; quizLocked = false;
+      document.getElementById('quiz-mode-badge').textContent = label;
+      document.getElementById('quiz-active').classList.remove('hidden');
+      document.getElementById('quiz-result').classList.add('hidden');
+      renderQuizQ();
+    }
+
+    function renderQuizQ() {
+      quizLocked = false;
+      const q = quizDeck[quizIdx];
+      document.getElementById('quiz-progress-text').textContent = `第 ${quizIdx + 1} / ${quizDeck.length} 題`;
+      document.getElementById('quiz-score-live').textContent = `答對：${quizCorrect}`;
+      document.getElementById('quiz-bar').style.width = `${((quizIdx + 1) / quizDeck.length) * 100}%`;
+      document.getElementById('quiz-question').textContent = q.q;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('btn-quiz-next').classList.add('hidden');
+
+      const opts = document.getElementById('quiz-options');
+      opts.innerHTML = '';
+      ['A', 'B', 'C', 'D'].forEach((L, i) => {
+        const b = document.createElement('button');
+        b.className = 'w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-slate-100 bg-slate-50/70 hover:bg-indigoX-50 hover:border-indigoX-200 transition-all flex items-center gap-3 font-semibold text-sm sm:text-base text-slate-700';
+        b.innerHTML = `<span class="w-7 h-7 flex-shrink-0 rounded-full bg-white border border-slate-200 flex items-center justify-center text-xs font-extrabold text-slate-500">${L}</span><span>${q.opts[i]}</span>`;
+        b.addEventListener('click', () => selectQuizOpt(i, b));
+        opts.appendChild(b);
+      });
+    }
+
+    function selectQuizOpt(i, btn) {
+      if (quizLocked) return;
+      quizLocked = true;
+      const q = quizDeck[quizIdx];
+      const all = document.getElementById('quiz-options').querySelectorAll('button');
+      const fb = document.getElementById('quiz-feedback');
+      const title = document.getElementById('quiz-feedback-title');
+      if (i === q.ans) {
+        quizCorrect++;
+        state.streak++;
+        btn.className = 'w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-mint-500 bg-mint-50 text-mint-700 font-bold flex items-center gap-3 text-sm sm:text-base anim-correct';
+        fb.className = 'mt-6 p-4 rounded-2xl border border-mint-200 bg-mint-50 text-mint-700';
+        title.textContent = '🎉 答對啦！藥理小天才！';
+        if (state.streak % 5 === 0) launchConfetti();
+      } else {
+        state.streak = 0;
+        quizWrongList.push(q);
+        btn.className = 'w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-coral-500 bg-coral-50 text-coral-600 font-bold flex items-center gap-3 text-sm sm:text-base anim-wrong';
+        all[q.ans].className = 'w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-mint-400 bg-mint-50 text-mint-700 font-bold flex items-center gap-3 text-sm sm:text-base';
+        fb.className = 'mt-6 p-4 rounded-2xl border border-coral-200 bg-coral-50 text-coral-600';
+        title.textContent = '💪 差一點點！快記下考點～';
+      }
+      document.getElementById('quiz-feedback-exp').textContent = '解析：' + q.exp;
+      fb.classList.remove('hidden');
+      document.getElementById('quiz-score-live').textContent = `答對：${quizCorrect}`;
+      const nxt = document.getElementById('btn-quiz-next');
+      nxt.textContent = quizIdx === quizDeck.length - 1 ? '查看成績 →' : '下一題 →';
+      nxt.classList.remove('hidden');
+      saveState();
+    }
+
+    document.getElementById('btn-quiz-next').addEventListener('click', () => {
+      if (quizIdx < quizDeck.length - 1) { quizIdx++; renderQuizQ(); }
+      else {
+        document.getElementById('quiz-active').classList.add('hidden');
+        document.getElementById('quiz-result').classList.remove('hidden');
+        const acc = Math.round((quizCorrect / quizDeck.length) * 100);
+        document.getElementById('result-correct').textContent = `${quizCorrect} / ${quizDeck.length}`;
+        document.getElementById('result-acc').textContent = acc + '%';
+        let emoji = '🌱', title = '藥學實習生', sub = '把錯題再過一遍，下次必飛升！';
+        if (acc >= 90) { emoji = '🏆'; title = '期末滿神！'; sub = '這波穩拿高分，考場直接降維打擊！'; launchConfetti(); }
+        else if (acc >= 75) { emoji = '🚀'; title = '藥理大師兄'; sub = '基礎超紮實，錯題重練一遍就滿分！'; }
+        else if (acc >= 55) { emoji = '✨'; title = '潛力藥劑師'; sub = '已經掌握大半考點，繼續衝呀！'; }
+        document.getElementById('result-emoji').textContent = emoji;
+        document.getElementById('result-title').textContent = title;
+        document.getElementById('result-subtitle').textContent = sub;
+        const rw = document.getElementById('btn-quiz-retry-wrong');
+        if (quizWrongList.length) {
+          document.getElementById('wrong-count').textContent = quizWrongList.length;
+          rw.classList.remove('hidden');
+        } else {
+          rw.classList.add('hidden');
+        }
+      }
+    });
+    document.getElementById('btn-quiz-restart').addEventListener('click', () => startQuiz());
+    document.getElementById('btn-quiz-retry-wrong').addEventListener('click', () => startQuiz(quizWrongList, '錯題重練'));
+
+    // ==================== 模組四：完整筆記速查庫 ====================
+    function renderLibrary(kw = '') {
+      const q = kw.trim().toLowerCase();
+      const list = FLASHCARDS.filter(c =>
+        !q || c.term.toLowerCase().includes(q) || c.answer.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q) || c.tip.toLowerCase().includes(q)
+      );
+      const wrap = document.getElementById('library-container');
+      const empty = document.getElementById('library-empty');
+      if (!list.length) { wrap.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+
+      wrap.innerHTML = list.map(c => {
+        const done = state.mastered.includes(c.id);
+        return `
+          <div class="acc-item bg-white rounded-2xl border ${done ? 'border-mint-200' : 'border-slate-100'} shadow-sm overflow-hidden">
+            <div class="acc-head flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer hover:bg-slate-50/70">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-lg flex-shrink-0">${c.emoji}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-sm sm:text-base text-slate-800 truncate">${c.term}</div>
+                  <div class="text-[11px] font-semibold text-slate-400">${c.cat}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <button data-toggle-id="${c.id}" class="lib-toggle px-2.5 py-1 rounded-full text-xs font-bold border transition-all ${
+                  done ? 'bg-mint-50 text-mint-600 border-mint-200' : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-mint-50 hover:text-mint-600'
+                }">${done ? '✅ 已背熟' : '標記已背'}</button>
+                <span class="acc-chevron text-slate-400 text-xs">▼</span>
+              </div>
+            </div>
+            <div class="acc-body">
+              <div class="acc-inner px-4 pb-4 pt-1 border-t border-slate-50 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2">
+                <p class="whitespace-pre-line font-medium">${c.answer}</p>
+                <p class="text-indigoX-600 bg-indigoX-50/70 px-3 py-2 rounded-xl font-semibold">💡 口訣/重點：${c.tip}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('.acc-head').forEach(head => {
+        head.addEventListener('click', e => {
+          if (e.target.closest('.lib-toggle')) return;
+          head.parentElement.classList.toggle('open');
+        });
+      });
+      wrap.querySelectorAll('.lib-toggle').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const id = btn.dataset.toggleId;
+          if (state.mastered.includes(id)) state.mastered = state.mastered.filter(x => x !== id);
+          else state.mastered.push(id);
+          saveState();
+          renderCard();
+          renderLibrary(document.getElementById('lib-search').value);
+        });
+      });
+    }
+
+    document.getElementById('lib-search').addEventListener('input', e => renderLibrary(e.target.value));
+
+    // ==================== 初始化 ====================
+    updateDashboard();
+    renderCatFilters();
+    renderCard();
+    renderCompare();
+    startQuiz();
+    renderLibrary();
+  </script>
+</body>
+</html>
